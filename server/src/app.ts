@@ -32,9 +32,12 @@ function parseId(req: Request, name: string): number {
   return parsed.data;
 }
 
-/** Ask browsers/CDNs to cache successful API responses briefly; the server cache does the heavy lifting. */
+/**
+ * Let browsers and shared caches (e.g. Vercel's CDN) reuse successful responses. On serverless hosts the
+ * in-memory cache is per instance, so the CDN (s-maxage) is what keeps MLB request volume low.
+ */
 function cacheFor(res: Response, seconds: number): void {
-  res.set('Cache-Control', `public, max-age=${seconds}, stale-while-revalidate=${seconds * 4}`);
+  res.set('Cache-Control', `public, max-age=${seconds}, s-maxage=${seconds}, stale-while-revalidate=${seconds * 4}`);
 }
 
 export function createApp({ config, mlb = new MlbClient(), staticDir, logger = console }: AppDeps) {
