@@ -2,6 +2,8 @@
 
 **Every MLB club's active roster, pulled live from MLB's Stats API.** You pick a team, scan the roster grouped by position, then open any player for their bio and year-by-year stats.
 
+**Live demo: [baseball-roster-app.vercel.app](https://baseball-roster-app.vercel.app)**
+
 The UI is styled like a manager's lineup card and a ballpark scoreboard. It's built with React 19 and TypeScript on the front end, with a hardened Express 5 API in front of the MLB data.
 
 ![Division scoreboard for choosing a club (dark mode)](docs/screenshots/teams.png)
@@ -61,6 +63,15 @@ Production-style run (one process serving both the API and the built UI on http:
 npm run build
 npm start
 ```
+
+### Deploying to Vercel
+
+[`vercel.json`](vercel.json) is set up so `vercel deploy` just works:
+
+- The client builds to Vercel's CDN, and `/api/*` is rewritten to the Express app, which runs as one serverless function ([`api/index.ts`](api/index.ts)).
+- Static responses get the same CSP and HSTS headers as the API.
+- API responses carry `s-maxage`, so Vercel's CDN serves repeat requests. The in-memory cache is per instance, so the CDN is what keeps MLB request volume low.
+- The function trusts one proxy hop, so rate limiting keys on the real client IP.
 
 Optional configuration: copy [`.env.example`](.env.example) to `server/.env`. It covers `PORT`, `CORS_ORIGINS`, `TRUST_PROXY` and `RATE_LIMIT_PER_MINUTE`. Every setting has a safe default and is validated at startup.
 
